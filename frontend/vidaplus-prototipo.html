@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VidaPlus — Protótipo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #f5f3ee;
+  --surface:  #ffffff;
+  --border:   #e2ddd6;
+  --text:     #1a1917;
+  --muted:    #6b665f;
+  --accent:   #2d6a4f;
+  --accent2:  #40916c;
+  --danger:   #c0392b;
+  --warn:     #d97706;
+  --info:     #1d6fa5;
+  --pill-ok:  #d1fae5;
+  --pill-ok-t:#065f46;
+  --pill-w:   #fef3c7;
+  --pill-w-t: #92400e;
+  --pill-d:   #fee2e2;
+  --pill-d-t: #991b1b;
+  --radius:   12px;
+  --shadow:   0 2px 16px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+
+/* ── Sidebar ───────────────────────────────── */
+.sidebar{
+  width:230px;min-width:230px;background:var(--surface);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  padding:0;position:fixed;top:0;left:0;height:100vh;z-index:10;
+}
+.logo{
+  padding:24px 20px 20px;border-bottom:1px solid var(--border);
+  font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--accent);
+  display:flex;align-items:center;gap:8px;
+}
+.logo span{font-size:11px;font-weight:400;color:var(--muted);font-family:'DM Sans',sans-serif;margin-top:2px;}
+.nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:2px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:8px;cursor:pointer;font-size:14px;color:var(--muted);
+  transition:all .15s;text-decoration:none;
+}
+.nav-item:hover{background:#f0ede8;color:var(--text);}
+.nav-item.active{background:#e8f5ee;color:var(--accent);font-weight:500;}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;}
+.nav-section{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--muted);
+  padding:12px 12px 4px;text-transform:uppercase;}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:10px;}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;}
+.user-name{font-size:13px;font-weight:500;}
+.user-email{font-size:11px;color:var(--muted);}
+
+/* ── Main ──────────────────────────────────── */
+.main{margin-left:230px;flex:1;padding:32px;max-width:1100px;}
+.page{display:none;}
+.page.active{display:block;}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;}
+.page-title{font-family:'Fraunces',serif;font-size:26px;font-weight:600;}
+.page-sub{font-size:14px;color:var(--muted);margin-top:4px;}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:8px;
+  border:none;cursor:pointer;font-size:14px;font-family:inherit;font-weight:500;
+  transition:all .15s;
+}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent2);}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-outline:hover{background:#f0ede8;}
+.btn-sm{padding:6px 12px;font-size:13px;}
+.btn-danger{background:var(--pill-d);color:var(--pill-d-t);border:none;}
+
+/* ── Cards ─────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.card-sm{padding:16px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+
+/* ── Métricas ─────────────────────────────── */
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 20px;display:flex;flex-direction:column;gap:4px;}
+.metric-label{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+.metric-val{font-size:28px;font-weight:600;font-family:'Fraunces',serif;}
+.metric-unit{font-size:12px;color:var(--muted);}
+.metric-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-top:4px;}
+.badge-ok{background:var(--pill-ok);color:var(--pill-ok-t);}
+.badge-warn{background:var(--pill-w);color:var(--pill-w-t);}
+.badge-danger{background:var(--pill-d);color:var(--pill-d-t);}
+
+/* ── Tabela ─────────────────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);}
+td{padding:12px 14px;border-bottom:1px solid #f0ede8;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#faf8f5;}
+
+/* ── Timeline ────────────────────────────────── */
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-item{display:flex;gap:16px;position:relative;}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0;}
+.tl-line{position:absolute;left:4px;top:14px;bottom:-16px;width:2px;background:var(--border);}
+.tl-item:last-child .tl-line{display:none;}
+.tl-content{flex:1;padding-bottom:20px;}
+.tl-date{font-size:11px;color:var(--muted);margin-bottom:2px;}
+.tl-title{font-size:14px;font-weight:500;}
+.tl-sub{font-size:13px;color:var(--muted);}
+
+/* ── Alert list ──────────────────────────────── */
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:14px;
+  border-radius:8px;margin-bottom:8px;}
+.alert-info{background:#eff6ff;border:1px solid #bfdbfe;}
+.alert-warn{background:#fffbeb;border:1px solid #fde68a;}
+.alert-crit{background:#fef2f2;border:1px solid #fecaca;}
+.alert-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.dot-info{background:var(--info);}
+.dot-warn{background:var(--warn);}
+.dot-crit{background:var(--danger);}
+
+/* ── Chart (CSS) ─────────────────────────────── */
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:100px;padding:8px 0;}
+.bar{flex:1;background:var(--accent);border-radius:4px 4px 0 0;opacity:.75;transition:.3s;}
+.bar:hover{opacity:1;}
+.chart-labels{display:flex;gap:6px;margin-top:4px;}
+.chart-label{flex:1;text-align:center;font-size:10px;color:var(--muted);}
+
+/* ── Form ─────────────────────────────────────── */
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+label{font-size:13px;font-weight:500;color:var(--muted);}
+input,select,textarea{
+  padding:9px 12px;border:1px solid var(--border);border-radius:8px;
+  font-size:14px;font-family:inherit;background:var(--surface);
+  color:var(--text);transition:.15s;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,106,79,.12);}
+textarea{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* ── Modal ────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;
+  display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius);padding:28px;
+  width:500px;max-width:90vw;box-shadow:var(--shadow);max-height:90vh;overflow-y:auto;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-title{font-family:'Fraunces',serif;font-size:20px;font-weight:600;}
+.modal-close{background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted);}
+
+/* ── AI Report ────────────────────────────────── */
+.ai-section{background:linear-gradient(135deg,#e8f5ee 0%,#f0fdf4 100%);
+  border:1px solid #a7f3d0;border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+.ai-section h3{color:var(--accent);font-size:15px;font-weight:600;margin-bottom:8px;}
+.ai-item{display:flex;align-items:flex-start;gap:8px;font-size:14px;margin-bottom:6px;}
+
+/* ── Misc ─────────────────────────────────────── */
+.section-title{font-size:16px;font-weight:600;margin-bottom:16px;}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+.tag{display:inline-flex;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:500;}
+.tag-green{background:var(--pill-ok);color:var(--pill-ok-t);}
+.tag-blue{background:#dbeafe;color:#1e40af;}
+.tag-gray{background:#f3f4f6;color:#374151;}
+.empty-state{text-align:center;padding:40px;color:var(--muted);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<!-- ───────────── SIDEBAR ───────────── -->
+<aside class="sidebar">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    <div><div>VidaPlus</div><span>Saúde Pessoal</span></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Principal</div>
+    <a class="nav-item active" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <div class="nav-section">Saúde</div>
+    <a class="nav-item" onclick="showPage('consultas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Consultas
+    </a>
+    <a class="nav-item" onclick="showPage('medicamentos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.5 20H4a2 2 0 01-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 011.66.9l.82 1.2a2 2 0 001.66.9H20a2 2 0 012 2v3"/><circle cx="18" cy="18" r="3"/><path d="M22 22l-1.5-1.5"/></svg>
+      Medicamentos
+    </a>
+    <a class="nav-item" onclick="showPage('metricas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Métricas
+    </a>
+    <a class="nav-item" onclick="showPage('exames')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Exames
+    </a>
+    <div class="nav-section">Inteligência</div>
+    <a class="nav-item" onclick="showPage('ia')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      Análise IA
+    </a>
+    <a class="nav-item" onclick="showPage('alertas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Alertas
+      <span style="margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;">3</span>
+    </a>
+    <div class="nav-section">Configurações</div>
+    <a class="nav-item" onclick="showPage('perfil')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Meu Perfil
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar">AL</div>
+      <div>
+        <div class="user-name">Ana Lima</div>
+        <div class="user-email">ana@email.com</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ───────────── PAGES ───────────── -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Bom dia, Ana 👋</h1>
+      <p class="page-sub">Quinta-feira, 15 de maio de 2025</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-metrica')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nova métrica
+    </button>
+  </div>
+
+  <!-- Resumo de métricas -->
+  <div class="grid4" style="margin-bottom:24px;">
+    <div class="metric-card">
+      <div class="metric-label">Pressão Arterial</div>
+      <div style="display:flex;align-items:baseline;gap:4px;">
+        <div class="metric-val" style="color:var(--accent);">120</div>
+        <div class="metric-unit">/80 mmHg</div>
+      </div>
+      <div class="metric-badge badge-ok">✓ Normal</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Peso</div>
+      <div style="display:flex;align-items:baseline;gap:4px;">
+        <div class="metric-val">68,4</div>
+        <div class="metric-unit">kg</div>
+      </div>
+      <div class="metric-badge badge-ok">✓ IMC 22,9</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Glicemia</div>
+      <div style="display:flex;align-items:baseline;gap:4px;">
+        <div class="metric-val" style="color:var(--warn);">142</div>
+        <div class="metric-unit">mg/dL</div>
+      </div>
+      <div class="metric-badge badge-warn">⚠ Elevada</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Freq. Cardíaca</div>
+      <div style="display:flex;align-items:baseline;gap:4px;">
+        <div class="metric-val">72</div>
+        <div class="metric-unit">bpm</div>
+      </div>
+      <div class="metric-badge badge-ok">✓ Normal</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="gap:20px;">
+    <!-- Próximas consultas -->
+    <div class="card">
+      <div class="section-title">Próximas Consultas</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div>
+            <div class="tl-dot"></div>
+            <div class="tl-line"></div>
+          </div>
+          <div class="tl-content">
+            <div class="tl-date">20 mai · 14:30</div>
+            <div class="tl-title">Cardiologia</div>
+            <div class="tl-sub">Dra. Maria Santos · HCor</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div>
+            <div class="tl-dot" style="background:var(--muted);"></div>
+            <div class="tl-line"></div>
+          </div>
+          <div class="tl-content">
+            <div class="tl-date">02 jun · 10:00</div>
+            <div class="tl-title">Endocrinologia</div>
+            <div class="tl-sub">Dr. Carlos Mendes · Consultório</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div>
+            <div class="tl-dot" style="background:var(--muted);"></div>
+          </div>
+          <div class="tl-content">
+            <div class="tl-date">15 jun · 08:30</div>
+            <div class="tl-title">Exame de Sangue</div>
+            <div class="tl-sub">Lab Fleury · Retorno glicemia</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Medicamentos do dia -->
+    <div class="card">
+      <div class="section-title">Medicamentos de Hoje</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f5f3ee;border-radius:8px;">
+          <div>
+            <div style="font-size:14px;font-weight:500;">Losartana 50mg</div>
+            <div style="font-size:12px;color:var(--muted);">08:00 · Tomada ✓</div>
+          </div>
+          <span class="tag tag-green">Tomada</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#fffbeb;border-radius:8px;border:1px solid #fde68a;">
+          <div>
+            <div style="font-size:14px;font-weight:500;">Metformina 850mg</div>
+            <div style="font-size:12px;color:var(--warn);">14:00 · Pendente</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="alert('Dose registrada!')">Confirmar</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f5f3ee;border-radius:8px;">
+          <div>
+            <div style="font-size:14px;font-weight:500;">Losartana 50mg</div>
+            <div style="font-size:12px;color:var(--muted);">20:00 · Aguardando</div>
+          </div>
+          <span class="tag tag-gray">Mais tarde</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tendência semanal -->
+  <div class="card" style="margin-top:20px;">
+    <div class="section-title">Tendência de Peso — últimos 7 dias</div>
+    <div class="chart-bars">
+      <div class="bar" style="height:60%" title="68.9 kg"></div>
+      <div class="bar" style="height:65%" title="68.7 kg"></div>
+      <div class="bar" style="height:62%" title="68.5 kg"></div>
+      <div class="bar" style="height:68%" title="68.8 kg"></div>
+      <div class="bar" style="height:60%" title="68.4 kg;opacity:1"></div>
+      <div class="bar" style="height:58%" title="68.3 kg"></div>
+      <div class="bar" style="height:55%;opacity:1;" title="68.4 kg"></div>
+    </div>
+    <div class="chart-labels">
+      <div class="chart-label">Seg</div><div class="chart-label">Ter</div>
+      <div class="chart-label">Qua</div><div class="chart-label">Qui</div>
+      <div class="chart-label">Sex</div><div class="chart-label">Sáb</div>
+      <div class="chart-label">Dom</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONSULTAS -->
+<div class="page" id="page-consultas">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Consultas</h1>
+      <p class="page-sub">Histórico e agendamentos</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-consulta')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nova Consulta
+    </button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>Data</th><th>Especialidade</th><th>Médico</th><th>Local</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>20/05/2025 14:30</td><td>Cardiologia</td><td>Dra. Maria Santos</td><td>HCor</td>
+          <td><span class="tag tag-blue">Agendada</span></td>
+          <td><button class="btn btn-sm btn-outline">Ver</button></td>
+        </tr>
+        <tr>
+          <td>10/04/2025 09:00</td><td>Clínico Geral</td><td>Dr. João Costa</td><td>UBS Centro</td>
+          <td><span class="tag tag-green">Realizada</span></td>
+          <td><button class="btn btn-sm btn-outline">Ver</button></td>
+        </tr>
+        <tr>
+          <td>15/02/2025 11:00</td><td>Endocrinologia</td><td>Dr. Carlos Mendes</td><td>Consultório</td>
+          <td><span class="tag tag-green">Realizada</span></td>
+          <td><button class="btn btn-sm btn-outline">Ver</button></td>
+        </tr>
+        <tr>
+          <td>05/01/2025 08:30</td><td>Oftalmologia</td><td>Dra. Paula Rocha</td><td>Clínica Vista</td>
+          <td><span class="tag tag-green">Realizada</span></td>
+          <td><button class="btn btn-sm btn-outline">Ver</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MEDICAMENTOS -->
+<div class="page" id="page-medicamentos">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Medicamentos</h1>
+      <p class="page-sub">Adesão: 87% nos últimos 30 dias</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-med')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Adicionar
+    </button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Medicamento</th><th>Dosagem</th><th>Frequência</th><th>Prescritor</th><th>Adesão</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Losartana</strong></td><td>50 mg</td><td>2x/dia (08h · 20h)</td>
+          <td>Dr. João Costa</td><td><span class="tag tag-green">92%</span></td>
+          <td><button class="btn btn-sm btn-outline">Editar</button></td>
+        </tr>
+        <tr>
+          <td><strong>Metformina</strong></td><td>850 mg</td><td>2x/dia (08h · 14h)</td>
+          <td>Dr. Carlos Mendes</td><td><span class="tag tag-green">85%</span></td>
+          <td><button class="btn btn-sm btn-outline">Editar</button></td>
+        </tr>
+        <tr>
+          <td><strong>Ômega 3</strong></td><td>1.000 mg</td><td>1x/dia (20h)</td>
+          <td>—</td><td><span class="tag tag-green">78%</span></td>
+          <td><button class="btn btn-sm btn-outline">Editar</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MÉTRICAS -->
+<div class="page" id="page-metricas">
+  <div class="page-header">
+    <div><h1 class="page-title">Métricas de Saúde</h1></div>
+    <button class="btn btn-primary" onclick="openModal('modal-metrica')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Registrar
+    </button>
+  </div>
+  <div class="grid2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="section-title">Pressão Arterial</div>
+      <div class="chart-bars">
+        <div class="bar" style="height:70%;background:#40916c;" title="118/78"></div>
+        <div class="bar" style="height:75%;background:#40916c;" title="122/80"></div>
+        <div class="bar" style="height:80%;background:#d97706;" title="130/85"></div>
+        <div class="bar" style="height:72%;background:#40916c;" title="120/79"></div>
+        <div class="bar" style="height:68%;background:#40916c;" title="118/76"></div>
+        <div class="bar" style="height:71%;background:#40916c;" title="120/80"></div>
+        <div class="bar" style="height:73%;background:#40916c;" title="121/78"></div>
+      </div>
+      <div class="chart-labels">
+        <div class="chart-label">09/05</div><div class="chart-label">10/05</div><div class="chart-label">11/05</div>
+        <div class="chart-label">12/05</div><div class="chart-label">13/05</div><div class="chart-label">14/05</div>
+        <div class="chart-label">15/05</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Glicemia</div>
+      <div class="chart-bars">
+        <div class="bar" style="height:65%;background:#40916c;" title="110"></div>
+        <div class="bar" style="height:75%;background:#d97706;" title="135"></div>
+        <div class="bar" style="height:85%;background:#c0392b;" title="152"></div>
+        <div class="bar" style="height:80%;background:#d97706;" title="142"></div>
+        <div class="bar" style="height:78%;background:#d97706;" title="138"></div>
+        <div class="bar" style="height:82%;background:#d97706;" title="145"></div>
+        <div class="bar" style="height:80%;background:#d97706;" title="142"></div>
+      </div>
+      <div class="chart-labels">
+        <div class="chart-label">09/05</div><div class="chart-label">10/05</div><div class="chart-label">11/05</div>
+        <div class="chart-label">12/05</div><div class="chart-label">13/05</div><div class="chart-label">14/05</div>
+        <div class="chart-label">15/05</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">Histórico de Registros</div>
+    <table>
+      <thead><tr><th>Data</th><th>Tipo</th><th>Valor</th><th>Referência</th></tr></thead>
+      <tbody>
+        <tr><td>15/05 · 08:00</td><td>Glicemia</td><td>142 mg/dL</td><td><span class="tag" style="background:var(--pill-w);color:var(--pill-w-t);">Elevada</span></td></tr>
+        <tr><td>15/05 · 07:30</td><td>Pressão Arterial</td><td>120/80 mmHg</td><td><span class="tag tag-green">Normal</span></td></tr>
+        <tr><td>14/05 · 20:00</td><td>Peso</td><td>68,4 kg</td><td><span class="tag tag-green">Normal</span></td></tr>
+        <tr><td>14/05 · 09:00</td><td>Freq. Cardíaca</td><td>72 bpm</td><td><span class="tag tag-green">Normal</span></td></tr>
+        <tr><td>13/05 · 08:00</td><td>Glicemia</td><td>138 mg/dL</td><td><span class="tag" style="background:var(--pill-w);color:var(--pill-w-t);">Elevada</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- EXAMES -->
+<div class="page" id="page-exames">
+  <div class="page-header">
+    <div><h1 class="page-title">Exames</h1></div>
+    <button class="btn btn-primary" onclick="openModal('modal-exame')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Adicionar Exame
+    </button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Data</th><th>Nome</th><th>Tipo</th><th>Laboratório</th><th>Arquivo</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td>01/05/2025</td><td><strong>Hemograma Completo</strong></td>
+          <td><span class="tag tag-blue">Laboratório</span></td><td>Fleury</td>
+          <td><span style="color:var(--accent);font-size:13px;">PDF ↓</span></td>
+          <td><button class="btn btn-sm btn-outline">Ver</button></td>
+        </tr>
+        <tr>
+          <td>15/04/2025</td><td><strong>Ecocardiograma</strong></td>
+          <td><span class="tag tag-gray">Imagem</span></td><td>HCor</td>
+          <td><span style="color:var(--accent);font-size:13px;">PDF ↓</span></td>
+          <td><button class="btn btn-sm btn-outline">Ver</button></td>
+        </tr>
+        <tr>
+          <td>10/03/2025</td><td><strong>Curva Glicêmica</strong></td>
+          <td><span class="tag tag-blue">Laboratório</span></td><td>Delboni</td>
+          <td><span style="color:var(--accent);font-size:13px;">PDF ↓</span></td>
+          <td><button class="btn btn-sm btn-outline">Ver</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ANÁLISE IA -->
+<div class="page" id="page-ia">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Análise de Saúde com IA</h1>
+      <p class="page-sub">Relatório gerado em 15/05/2025 às 09:30 · GPT-4o</p>
+    </div>
+    <button class="btn btn-primary" onclick="alert('Gerando novo relatório...')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+      Atualizar Análise
+    </button>
+  </div>
+
+  <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:#92400e;">
+    ⚠️ Esta análise é gerada por inteligência artificial e não substitui a avaliação de um profissional de saúde.
+  </div>
+
+  <div class="ai-section">
+    <h3>📋 Resumo do Período (01–15 de maio)</h3>
+    <p style="font-size:14px;line-height:1.7;">Seus indicadores cardiovasculares estão dentro dos parâmetros normais, com pressão arterial bem controlada. A glicemia apresentou leituras acima de 130 mg/dL em 4 dos últimos 7 dias, o que merece atenção, especialmente próximo à consulta de endocrinologia agendada para junho.</p>
+  </div>
+
+  <div class="grid2" style="gap:16px;">
+    <div class="card">
+      <div class="section-title" style="color:var(--danger);">⚠ Pontos de Atenção</div>
+      <div class="ai-item">📈 Glicemia em elevação nos últimos 5 dias — média de 141 mg/dL.</div>
+      <div class="ai-item">💊 Taxa de adesão à Metformina caiu para 78% na semana.</div>
+      <div class="ai-item">📅 Retorno de endocrinologia em 18 dias — considere monitorar diariamente.</div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="color:var(--accent);">✨ Sugestões de Bem-Estar</div>
+      <div class="ai-item">💧 Aumentar ingestão de água para 2,5 L/dia pode auxiliar na glicemia.</div>
+      <div class="ai-item">🚶 30 min de caminhada após o almoço está associado a reduções de até 20 mg/dL.</div>
+      <div class="ai-item">😴 Manter 7–8 h de sono melhora resistência à insulina.</div>
+      <div class="ai-item">🥗 Priorizar alimentos com baixo índice glicêmico até a próxima consulta.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ALERTAS -->
+<div class="page" id="page-alertas">
+  <div class="page-header">
+    <div><h1 class="page-title">Central de Alertas</h1></div>
+    <button class="btn btn-outline btn-sm" onclick="alert('Todos marcados como lidos')">Marcar todos como lidos</button>
+  </div>
+  <div class="alert-item alert-crit">
+    <div class="alert-dot dot-crit" style="margin-top:3px;"></div>
+    <div style="flex:1;">
+      <div style="font-size:14px;font-weight:600;">Glicemia elevada por 3 dias consecutivos</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px;">Leituras: 138, 145, 142 mg/dL. Considere consultar seu endocrinologista antes do agendado.</div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);white-space:nowrap;">Hoje 08:05</div>
+  </div>
+  <div class="alert-item alert-warn">
+    <div class="alert-dot dot-warn" style="margin-top:3px;"></div>
+    <div style="flex:1;">
+      <div style="font-size:14px;font-weight:600;">Dose de Metformina não confirmada</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px;">A dose das 14:00 de ontem não foi registrada.</div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);white-space:nowrap;">Ontem 15:00</div>
+  </div>
+  <div class="alert-item alert-info">
+    <div class="alert-dot dot-info" style="margin-top:3px;"></div>
+    <div style="flex:1;">
+      <div style="font-size:14px;font-weight:600;">Consulta em 5 dias</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px;">Cardiologia com Dra. Maria Santos · 20/05/2025 às 14:30 · HCor</div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);white-space:nowrap;">Hoje 07:00</div>
+  </div>
+</div>
+
+<!-- PERFIL -->
+<div class="page" id="page-perfil">
+  <div class="page-header">
+    <div><h1 class="page-title">Meu Perfil de Saúde</h1></div>
+    <button class="btn btn-primary" onclick="alert('Salvo com sucesso!')">Salvar alterações</button>
+  </div>
+  <div class="grid2" style="gap:20px;">
+    <div class="card">
+      <div class="section-title">Dados Pessoais</div>
+      <div class="form-group"><label>Nome completo</label><input value="Ana Lima"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Data de nascimento</label><input type="date" value="1988-07-22"/></div>
+        <div class="form-group"><label>Sexo biológico</label>
+          <select><option>Feminino</option><option>Masculino</option><option>Outro</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Altura (cm)</label><input type="number" value="165"/></div>
+        <div class="form-group"><label>Tipo sanguíneo</label>
+          <select><option>A+</option><option>A-</option><option>B+</option><option>O+</option><option selected>O-</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Informações Clínicas</div>
+      <div class="form-group"><label>Alergias</label><textarea>Penicilina, Dipirona</textarea></div>
+      <div class="form-group"><label>Condições crônicas</label><textarea>Hipertensão controlada, Pré-diabetes</textarea></div>
+      <div class="form-group"><label>Plano de saúde</label><input value="Unimed — Nº 00812345"/></div>
+    </div>
+  </div>
+</div>
+
+</main><!-- /main -->
+
+<!-- ─────── MODAIS ─────── -->
+
+<!-- Nova Métrica -->
+<div class="modal-overlay" id="modal-metrica">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Registrar Métrica</h2>
+      <button class="modal-close" onclick="closeModal('modal-metrica')">✕</button>
+    </div>
+    <div class="form-group"><label>Tipo de métrica</label>
+      <select>
+        <option>Pressão Arterial</option><option>Peso</option><option>Glicemia</option>
+        <option>Frequência Cardíaca</option><option>Saturação O₂</option><option>Temperatura</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Valor</label><input type="number" placeholder="Ex: 120"/></div>
+      <div class="form-group"><label>Unidade</label><input value="mmHg" readonly/></div>
+    </div>
+    <div class="form-group"><label>Data e hora</label><input type="datetime-local"/></div>
+    <div class="form-group"><label>Observações (opcional)</label><textarea placeholder="Ex: após atividade física"></textarea></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-metrica')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-metrica');alert('Métrica registrada!')">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nova Consulta -->
+<div class="modal-overlay" id="modal-consulta">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Nova Consulta</h2>
+      <button class="modal-close" onclick="closeModal('modal-consulta')">✕</button>
+    </div>
+    <div class="form-group"><label>Especialidade</label><input placeholder="Ex: Cardiologia"/></div>
+    <div class="form-group"><label>Médico</label>
+      <select><option>Dra. Maria Santos</option><option>Dr. Carlos Mendes</option><option>+ Novo médico</option></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Data e hora</label><input type="datetime-local"/></div>
+      <div class="form-group"><label>Local</label><input placeholder="Ex: HCor"/></div>
+    </div>
+    <div class="form-group"><label>Motivo</label><input placeholder="Ex: Check-up anual"/></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-consulta')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-consulta');alert('Consulta registrada!')">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Novo Medicamento -->
+<div class="modal-overlay" id="modal-med">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Adicionar Medicamento</h2>
+      <button class="modal-close" onclick="closeModal('modal-med')">✕</button>
+    </div>
+    <div class="form-group"><label>Nome do medicamento</label><input placeholder="Ex: Losartana"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Dosagem</label><input type="number" placeholder="50"/></div>
+      <div class="form-group"><label>Unidade</label>
+        <select><option>mg</option><option>ml</option><option>comprimido</option><option>gotas</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Frequência</label>
+      <select><option>1x ao dia</option><option>2x ao dia</option><option>3x ao dia</option><option>Semanal</option></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Data início</label><input type="date"/></div>
+      <div class="form-group"><label>Data fim (opcional)</label><input type="date"/></div>
+    </div>
+    <div class="form-group"><label>Prescritor</label><input placeholder="Nome do médico"/></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-med')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-med');alert('Medicamento adicionado!')">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Novo Exame -->
+<div class="modal-overlay" id="modal-exame">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Adicionar Exame</h2>
+      <button class="modal-close" onclick="closeModal('modal-exame')">✕</button>
+    </div>
+    <div class="form-group"><label>Nome do exame</label><input placeholder="Ex: Hemograma Completo"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Tipo</label>
+        <select><option>Laboratório</option><option>Imagem</option><option>Funcional</option></select>
+      </div>
+      <div class="form-group"><label>Data de realização</label><input type="date"/></div>
+    </div>
+    <div class="form-group"><label>Laboratório / Clínica</label><input placeholder="Ex: Fleury"/></div>
+    <div class="form-group"><label>Arquivo (PDF, JPG, PNG · máx 10 MB)</label>
+      <input type="file" accept=".pdf,.jpg,.jpeg,.png,.heic" style="padding:6px;"/>
+    </div>
+    <div class="form-group"><label>Resultado (texto)</label><textarea placeholder="Cole ou escreva o resultado..."></textarea></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-exame')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-exame');alert('Exame salvo!')">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
